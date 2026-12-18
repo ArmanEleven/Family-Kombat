@@ -6,7 +6,7 @@
   "scripts": {
     "serve": "node scripts/server.mjs",
     "test": "playwright test",
-    "android:prepare": "npx cap add android && npx cap sync android && node scripts/patch-android.mjs",
+    "android:prepare": "node scripts/prepare-web.mjs && (test -d android || npx cap add android) && npx cap sync android && node scripts/patch-android.mjs",
     "android:build": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
