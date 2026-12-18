@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test';
+test('Family Kombat loads in landscape and exposes touch controls', async ({ page }) => {
+  const pageErrors=[];
+  page.on('pageerror',e=>pageErrors.push(e.message));
+  await page.goto('/');
+  const game=page.frameLocator('#gameFrame');
+  await expect(game.locator('#titleScreen')).toBeVisible({timeout:150000});
+  await expect(game.locator('.game-title [data-stencil]')).toHaveAttribute('data-stencil','FAMILY KOMBAT');
+  await expect(game.locator('#game')).toHaveAttribute('aria-label','Family Kombat');
+  await game.locator('#titleScreen').click({position:{x:420,y:170}});
+  await expect(game.locator('#modeSelect')).toBeVisible();
+  await game.locator('#versusModeStart').click();
+  await expect(game.locator('#scenarioSelect')).toBeVisible();
+  await game.locator('#scenarioStart').click();
+  await expect(game.locator('.mobile-controls')).toBeVisible({timeout:60000});
+  await expect(game.locator('.mobile-dpad')).toBeVisible();
+  await expect(game.locator('.mobile-actions')).toBeVisible();
+  await expect(game.locator('.mobile-btn.system')).toHaveAttribute('aria-label','Pause');
+  expect(pageErrors).toEqual([]);
+  expect(await page.evaluate(()=>innerWidth>=innerHeight)).toBeTruthy();
+});

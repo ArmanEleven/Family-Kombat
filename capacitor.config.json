@@ -1,0 +1,14 @@
+{
+  "appId": "com.familykombat.app",
+  "appName": "Family Kombat",
+  "webDir": ".",
+  "android": {
+    "backgroundColor": "#07090d",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
