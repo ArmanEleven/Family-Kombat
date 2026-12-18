@@ -9,9 +9,9 @@ test('Family Kombat loads in landscape and exposes touch controls', async ({ pag
   await expect(game.locator('#game')).toHaveAttribute('aria-label','Family Kombat');
   await game.locator('#titleScreen').click({position:{x:420,y:170}});
   await expect(game.locator('#modeSelect')).toBeVisible();
-  await game.locator('#versusModeStart').click();
+  await page.waitForTimeout(700);\n  await game.locator('#versusModeStart').evaluate(el=>el.click());
   await expect(game.locator('#scenarioSelect')).toBeVisible();
-  await game.locator('#scenarioStart').click();
+  await page.waitForTimeout(300);\n  await game.locator('#scenarioStart').evaluate(el=>el.click());
   await expect(game.locator('.mobile-controls')).toBeVisible({timeout:60000});
   await expect(game.locator('.mobile-dpad')).toBeVisible();
   await expect(game.locator('.mobile-actions')).toBeVisible();

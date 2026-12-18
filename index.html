@@ -52,7 +52,7 @@
           #ambient,.page-footer,.deck-info,.menu-hint{display:none!important}
           .title-screen{background:transparent!important}
           .title-screen::before{background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.08) 40%,rgba(0,0,0,.62))!important}
-          .title-screen-content{position:absolute!important;inset:0!important;z-index:2!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center!important;text-align:center!important;padding:clamp(18px,5vh,52px) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))!important}
+          .title-screen-content{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-items:center!important;text-align:center!important;padding:clamp(18px,5vh,52px) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))!important}
           .game-title{font-size:clamp(34px,7vw,86px)!important;filter:drop-shadow(0 3px 12px #000)}
           .game-subtitle{font-size:clamp(10px,1.4vw,16px)!important}
           .title-credit{font-size:10px!important;letter-spacing:.12em!important;color:rgba(255,255,255,.55)!important}
@@ -93,35 +93,25 @@
           const v=el.getAttribute('data-stencil');
           if(v) el.setAttribute('data-stencil',v.replace(/HANGAR FIGHTER/gi,'FAMILY KOMBAT'));
         });
-        if (typeof frame.contentWindow.hydrateStencil === 'function') frame.contentWindow.hydrateStencil(d);
         d.querySelectorAll('p,span,small,footer').forEach(el => {
           if (el.children.length===0 && /Hangar Fighter|USAF|Department of Defense|DoD/i.test(el.textContent)) {
             el.textContent=el.textContent.replace(/Hangar Fighter/gi,'Family Kombat').replace(/An unofficial fan project by VibezZzCoder\. Not affiliated with or endorsed by the U\.S\. Air Force or the Department of Defense\./gi,'A game by ArmanEleven');
           }
         });
-        // Compose start-screen artwork from the live game stage and embedded friend sprites.
+        // Use the running game canvas as the title artwork so the real in-game fighters and stage are shown.
         if (start && gameCanvas) {
-          const art=d.createElement('canvas');
-          art.id='familyKombatTitleArt'; art.width=960; art.height=540;
-          art.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';
-          start.insertBefore(art,start.firstChild);
-          const ctx=art.getContext('2d');
-          const spriteBank=frame.contentWindow.EMBEDDED_SPRITES||{};
-          const entries=Object.entries(spriteBank).filter(([,v])=>v&&v.idle).slice(0,8);
-          const images=entries.map(([key,value])=>{const img=new Image();img.src=value.idle;return {key,img}});
-          const draw=()=>{
-            try{ctx.clearRect(0,0,960,540);ctx.drawImage(gameCanvas,0,0,960,540)}catch(_){}
-            const loaded=images.filter(x=>x.img.complete&&x.img.naturalWidth>0);
-            const slot=960/Math.max(1,loaded.length);
-            loaded.forEach((entry,i)=>{
-              const img=entry.img,scale=Math.min(1.45,190/img.naturalWidth,225/img.naturalHeight);
-              const w=img.naturalWidth*scale,h=img.naturalHeight*scale,x=slot*i+(slot-w)/2,y=540-h-14;
-              ctx.save();ctx.shadowColor='rgba(0,0,0,.75)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;
-              ctx.drawImage(img,x,y,w,h);ctx.restore();
-            });
+          const capture = () => {
+            try {
+              const data = gameCanvas.toDataURL('image/webp',0.9);
+              const probe = d.createElement('canvas'); probe.width=2; probe.height=2;
+              const ctx=probe.getContext('2d');
+              const img=new Image();
+              img.onload=()=>{try{ctx.drawImage(img,0,0,2,2);const px=ctx.getImageData(0,0,2,2).data;let varied=0;for(let i=0;i<px.length;i+=4)if(px[i]+px[i+1]+px[i+2]>24)varied++;if(varied>0){start.style.backgroundImage='linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.12) 42%,rgba(0,0,0,.66)),url("'+data+'")';start.style.backgroundSize='cover';start.style.backgroundPosition='center'} }catch(_){}};
+              img.src=data;
+            } catch (_) {}
           };
-          images.forEach(x=>x.img.addEventListener('load',draw,{once:true}));
-          draw();setTimeout(draw,900);setTimeout(draw,2200);
+          setTimeout(capture,1200);
+          setTimeout(capture,2600);
         }
       }
       frame.addEventListener('load',enhanceGame);
